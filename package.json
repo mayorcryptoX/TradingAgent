@@ -1,0 +1,14 @@
+{
+  "name": "tradingview-copilot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Brave/Chrome TradingView copilot extension and backend scaffold.",
+  "type": "module",
+  "scripts": {
+    "start": "node backend/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

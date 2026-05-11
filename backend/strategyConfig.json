@@ -1,0 +1,80 @@
+{
+  "symbol": "CME_MINI:NQ1!",
+  "staleAfterMs": 90000,
+  "grades": [
+    {
+      "grade": "A+",
+      "label": "Green",
+      "minScore": 100,
+      "tone": "All rules pass. Execute only if your trade plan is already defined."
+    },
+    {
+      "grade": "A",
+      "label": "Watch",
+      "minScore": 82,
+      "tone": "Strong setup. Wait for the exact trigger and do not chase."
+    },
+    {
+      "grade": "B",
+      "label": "Prepare",
+      "minScore": 62,
+      "tone": "Interesting context, but rules are missing. Stay patient."
+    },
+    {
+      "grade": "C",
+      "label": "Caution",
+      "minScore": 40,
+      "tone": "Weak or early setup. Observe only."
+    },
+    {
+      "grade": "No Trade",
+      "label": "Blocked",
+      "minScore": 0,
+      "tone": "No trade. Wait for a clean reset."
+    }
+  ],
+  "rules": [
+    {
+      "key": "session_valid",
+      "name": "Valid trading session",
+      "required": true,
+      "weight": 18,
+      "missingGuidance": "Session filter is not valid. Stand down."
+    },
+    {
+      "key": "trend_aligned",
+      "name": "Trend aligned",
+      "required": true,
+      "weight": 18,
+      "missingGuidance": "Trend is not aligned yet. Wait for cleaner direction."
+    },
+    {
+      "key": "near_vwap_pullback",
+      "name": "Pullback near VWAP",
+      "required": false,
+      "weight": 18,
+      "missingGuidance": "Wait for price to pull back toward VWAP or value."
+    },
+    {
+      "key": "setup_present",
+      "name": "Setup present",
+      "required": true,
+      "weight": 18,
+      "missingGuidance": "Setup is not active yet. Keep watching."
+    },
+    {
+      "key": "entry_trigger",
+      "name": "Entry trigger",
+      "required": true,
+      "weight": 18,
+      "missingGuidance": "Entry trigger is missing. Do not enter early."
+    },
+    {
+      "key": "risk_valid",
+      "name": "Risk is valid",
+      "required": true,
+      "weight": 10,
+      "missingGuidance": "Risk is not valid. Skip the trade."
+    }
+  ]
+}

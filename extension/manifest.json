@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "TradingView NQ Copilot",
+  "version": "0.1.0",
+  "description": "Local TradingView overlay copilot for NQ futures discipline and setup guidance.",
+  "permissions": [
+    "activeTab",
+    "alarms",
+    "desktopCapture",
+    "notifications",
+    "scripting",
+    "tabs"
+  ],
+  "host_permissions": [
+    "<all_urls>",
+    "https://*.tradingview.com/*",
+    "http://localhost:8787/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.tradingview.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "overlay.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "TradingView Copilot"
+  }
+}

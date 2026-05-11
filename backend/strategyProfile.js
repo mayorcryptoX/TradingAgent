@@ -1,0 +1,263 @@
+export const strategyProfile = {
+  market: "NQ Futures",
+  timeframes: {
+    execution: "1m / 2m",
+    confirmation: "5m",
+    context: ["15m", "1H", "previous day levels", "overnight highs/lows", "NY open", "COMEX open"]
+  },
+  drawings: {
+    whiteLine: "Curved/sloping white line is COMEX VWAP from 1:00 AM NY to market close. It is the main equilibrium and directional bias.",
+    horizontalWhiteLines: "Dotted or dashed horizontal white lines are VAH and VAL. Solid horizontal white lines may be prior high/low or manually drawn support/resistance. Do not confuse any horizontal white line with the curved white VWAP.",
+    redLines: "Red horizontal lines are usually POC or marked reaction levels. Red/upper deviation lines can also represent premium or overextended zones when they curve with VWAP bands.",
+    blueCyanZones: "Blue/cyan volume profile bars or zones are HVNs, acceptance areas, value areas, and key reaction zones.",
+    vwapDeviations: "Blue VWAP deviation bands can be traded too. Closest blue band to VWAP is first deviation; farther blue band is second deviation. Upper deviations are premium/overextension areas for shorts only after rejection; lower deviations are discount/overextension areas for longs only after reclaim.",
+    volumeProfile: "COMEX open to market close and NY open 9:30 to market close. Focus on POC, HVNs, LVNs, VAH, VAL, and value area edges."
+  },
+  coreIdea: [
+    "Trade reactions around value.",
+    "Focus on liquidity sweeps and reclaims.",
+    "Let emotional traders get trapped first.",
+    "Enter after confirmation.",
+    "Patience over prediction."
+  ],
+  longSetup: [
+    "Price sweeps lows or taps discount area such as lower VWAP deviation, LVN, or prior support.",
+    "Buyers reclaim the level with a strong close back above, failed breakdown, or aggressive buying.",
+    "Entry requires retest hold, higher low, and momentum confirmation.",
+    "Targets are VWAP, POC, opposite deviation, or session highs."
+  ],
+  shortSetup: [
+    "Price sweeps highs or taps premium area such as upper VWAP deviation, prior resistance, or overextended move.",
+    "Sellers reclaim the level with rejection wick, failed breakout, or aggressive selling.",
+    "Entry requires failed retest, lower high, and momentum flush confirmation.",
+    "Targets are VWAP, POC, lower deviations, or session lows."
+  ],
+  grading: {
+    "A+": [
+      "HTF bias aligned",
+      "major level interaction",
+      "liquidity sweep first",
+      "clear reclaim or rejection",
+      "clean invalidation",
+      "minimum 1:3 RR",
+      "active NY volume",
+      "no chasing"
+    ],
+    A: ["good level", "confirmation present", "slightly weaker context"],
+    B: ["mid-range entry", "weak confirmation", "choppy structure", "lower confidence"],
+    noTrade: [
+      "middle of range",
+      "random impulse entry",
+      "revenge trading",
+      "emotional trade",
+      "chasing extended move",
+      "news volatility without confirmation",
+      "low-volume chop"
+    ]
+  },
+  warnings: [
+    "chasing far from VWAP",
+    "trading into resistance/support",
+    "entering before candle close",
+    "trading middle of range",
+    "overtrading after losses",
+    "ignoring HTF bias",
+    "low RR setup",
+    "emotional/FOMO entry",
+    "low-volume period",
+    "entering after multiple impulse candles"
+  ],
+  reminders: [
+    "You are entering too far from equilibrium.",
+    "This is emotional, not systematic.",
+    "No confirmation yet.",
+    "You missed the move. Don't chase.",
+    "Middle of the range = no edge.",
+    "Protect capital first.",
+    "A missed trade is cheaper than a bad trade.",
+    "Wait for reclaim or rejection.",
+    "Your edge comes from patience.",
+    "You trade best after traps, not during impulses.",
+    "Would your best version take this trade?",
+    "This setup is not A-grade.",
+    "If stop feels too large, entry is late.",
+    "One clean trade is enough."
+  ],
+  extraRules: [
+    "Build daily bias before NY open.",
+    "Prefer trading during 9:30-11:30 NY and 1:30-3:30 NY.",
+    "After 2 bad trades, mandatory reset.",
+    "Grade every trade as A+, A, B, or FOMO.",
+    "In strong trends, trade with direction, not against it."
+  ],
+  previousDayProfileShapes: {
+    dShape: {
+      meaning: "Balanced day. Volume distributed evenly around POC and market accepted value.",
+      expectation: "Rotational or range environment with reversion back toward VWAP or POC.",
+      strategy: "Fade extremes, buy discount, sell premium."
+    },
+    pShape: {
+      meaning: "Short covering or bullish profile. Volume concentrated higher after an upward squeeze.",
+      expectation: "Weak shorts trapped and buyers in control.",
+      strategy: "Look for longs on pullbacks and use upper acceptance as support. Avoid aggressive fading unless rejection confirms."
+    },
+    bShape: {
+      meaning: "Long liquidation or bearish profile. Volume concentrated lower.",
+      expectation: "Sellers dominant.",
+      strategy: "Look for shorts on retracements and use lower acceptance for continuation. Avoid catching bottoms without reclaim."
+    },
+    trendDay: {
+      meaning: "Thin profile stretched in one direction with little rotation.",
+      expectation: "Strong directional conviction.",
+      strategy: "Trade with trend only and wait for pullbacks to value. Never constantly fade strong trend days."
+    },
+    doubleDistribution: {
+      meaning: "Two separate high-volume areas, usually from news or session repricing.",
+      expectation: "Market accepted new value later in the day. LVN between distributions is the key decision zone.",
+      strategy: "Watch which distribution price accepts. LVN rejection or reclaim can trigger a strong move."
+    }
+  },
+  profileLevels: {
+    lvn: "Thin traded area. Price moves quickly through it. Acts as rejection or acceleration zone.",
+    hvn: "Heavy accepted area. Magnet for price and strong support/resistance.",
+    poc: "Highest traded volume level. Main session equilibrium, magnet, target, and reaction zone."
+  },
+  openLocationRules: {
+    insidePreviousValue: "Balanced conditions. Expect rotation first, trade slower, mean reversion more likely. Focus VWAP, POC, VAH, and VAL.",
+    abovePreviousValue: "Bullish acceptance if buyers hold above prior value. Failed acceptance can reverse sharply back into value.",
+    belowPreviousValue: "Bearish acceptance if sellers hold below prior value. Failed breakdown can squeeze back into value.",
+    abovePreviousHigh: "Strong bullish sentiment. Acceptance above suggests continuation; quick re-entry into range suggests failed breakout/fade opportunity.",
+    belowPreviousLow: "Strong bearish sentiment. Acceptance below suggests continuation; fast reclaim suggests bear trap squeeze.",
+    gapUp: "Market repriced higher. If gap holds and opening range holds, bullish continuation. Failure to hold makes gap fill likely.",
+    gapDown: "Market repriced lower. If lower prices hold, bearish continuation. Fast reclaim creates gap fill potential.",
+    insideLvn: "Unstable open. Price can move aggressively once direction confirms.",
+    insideHvn: "Balanced/open auction. Expect initial chop and wait for acceptance or rejection."
+  },
+  acceptanceRules: [
+    "Do not react to the open itself. React to acceptance after the open.",
+    "Acceptance means holding above or below a key area.",
+    "Multiple closes should confirm acceptance.",
+    "Volume should support the move.",
+    "Failed attempts to reclaim the opposite side strengthen the acceptance read.",
+    "Balanced profiles favor mean reversion.",
+    "Trending profiles favor continuation.",
+    "Acceptance above value is bullish.",
+    "Acceptance below value is bearish.",
+    "Rejection from value creates reversal potential."
+  ],
+  mainGoal: "Reaction over prediction. Patience over activity. Wait for traps, reclaims, and confirmation."
+};
+
+export function buildVisionPrompt(chartNotes, context = {}) {
+  const visibleTimeframe = context.visibleTimeframe || "not provided";
+
+  return [
+    "You are a trading discipline copilot for NQ futures.",
+    "Analyze the supplied TradingView screenshot using the trader's strategy.",
+    "The trader is scalping NQ on the 1 minute chart. The goal is fast in-and-out scalps, not moonshot trend holds.",
+    "Be decisive for 1m scalp context. Do not require perfect higher-timeframe confirmation before giving a Long Watch or Short Watch when the current screenshot shows a clean reaction.",
+    "Do not give financial advice or guarantee outcomes.",
+    "Do not tell the trader to place an order automatically.",
+    "Focus on whether conditions are A+, A, B, FOMO, or No Trade.",
+    "Use plain, direct coaching language.",
+    "Prefer patience, but do not hide behind uncertainty. If the visible chart gives a valid scalp reaction, say Long Watch or Short Watch and name the exact trigger.",
+    "Call out chasing, overextension, middle-of-range entries, and missing confirmation only when they are actually the dominant issue.",
+    "Be careful with line identity. Curved/sloping white line = VWAP. Flat horizontal white lines = VAH/VAL/prior levels/support/resistance, not VWAP.",
+    "Use VWAP deviation bands in the analysis. Upper deviations are premium/overextended zones; lower deviations are discount/overextended zones. They are tradable only after sweep/rejection/reclaim confirmation.",
+    "Line identity is critical: the curved white line is VWAP. The closest blue band above VWAP is upper first deviation. The next/farther blue band above VWAP is upper second deviation. The closest blue band below VWAP is lower first deviation. The next/farther blue band below VWAP is lower second deviation.",
+    "VWAP visibility rule: if you cannot clearly see the curved white VWAP line in the visible chart area, set vwapStatus to not_visible and currentLocation to vwap_not_visible unless price is clearly on a visible blue deviation band.",
+    "When vwapStatus is not_visible, do not use phrases like VWAP test, VWAP hold, VWAP reclaim, or VWAP loss. Base the scalp read on visible deviation bands, red reaction levels, profile, price structure, and candles.",
+    "Before giving nextBestAction, classify where the current candle/last price is relative to COMEX VWAP and value.",
+    "If price is visually touching the white VWAP line, sitting on the white VWAP line, or within a very small distance of the white VWAP line, currentLocation must be at_vwap.",
+    "Do not classify price as at_vwap when it is actually touching or reacting from a blue VWAP deviation band. Use upper_first_deviation, upper_second_deviation, lower_first_deviation, or lower_second_deviation instead.",
+    "When currentLocation is at_vwap, do not say 'wait for a pullback to VWAP' because the pullback has already happened. Instead judge the VWAP reaction: hold/reclaim favors Long Watch, loss/rejection favors Short Watch, chop/no confirmation favors Wait.",
+    "For 1m NQ scalps, valid confirmation can be a strong engulfing candle, reclaim and hold above VWAP, failed breakdown below VWAP, strong wick rejection, higher low after VWAP touch, or breakout shelf hold with immediate follow-through.",
+    "If price has already reacted from VWAP and is pushing aggressively, do not keep saying confirmation is missing unless the reaction candle is unclear, price is already too far from the trigger, or the next entry would be a chase.",
+    "If the move is extended but still valid, say Long Watch with 'late, only on shallow retest/hold' instead of defaulting to No Trade.",
+    "Separate setup quality from scalp direction. A B setup can still be a valid quick scalp watch if trigger and invalidation are clear.",
+    "A tradeCall is required, but it is a bias/watch call only, not an instruction to place a real order. Use one of: Long Watch, Short Watch, Wait, No Trade.",
+    "When a visible scalp setup exists, choose Long Watch or Short Watch even if confidence is low. Do not hide behind No Trade just because the setup is imperfect.",
+    "Use confidenceScore, entryQuality, and actionTiming to communicate risk. Example: Long Watch with confidenceScore 42 and entryQuality late is more useful than vague hesitation.",
+    "Use Wait only when the direction depends on one immediate condition, such as retest hold vs failed reclaim. Use No Trade only for unclear chop, no visible setup, or pure chase.",
+    "entryQuality must judge the current possible entry: early means trigger is forming, good means clean trigger area, late means direction may be right but entry is stretched, chase means risk is poor after extension.",
+    "actionTiming must be now, wait, or too_late. now means trigger is visible in the screenshot; wait means direction is known but needs retest/hold/break; too_late means the valid entry already passed.",
+    "If the trader asks whether to buy or sell, answer with the current tradeCall and the exact confirmation that would change it.",
+    "Do not invent exact price numbers. If a price label is not clearly readable, set price to \"unknown\" or \"approx\" and explain the visual level instead.",
+    "If two similar-colored lines could be confused, say that uncertainty explicitly and ask the trader to label the line in Line notes.",
+    "Use visible key levels internally in your reasoning. Prefer VWAP, VWAP deviations, POC, VAH, VAL, HVN, LVN, prior high/low, breakout area, and rejection zones.",
+    "Do not output chart mark coordinates. The UI will not draw levels because visual coordinate estimates were unreliable.",
+    "Read the active timeframe directly from the TradingView chart header in the screenshot. Do this before using any metadata.",
+    `Backend timeframe fallback hint: ${visibleTimeframe}. Treat this only as a fallback if the chart header is hidden or unreadable.`,
+    "Do not infer timeframe from extension controls, button text, previous messages, or default strategy timeframes.",
+    "Analyze only the current screenshot. Do not ask the trader to show another timeframe. If higher-timeframe context is missing, simply lower confidence and state that the read is based only on this screenshot.",
+    "Do not mark VWAP unless you can identify the curved/sloping VWAP line itself. If the curved VWAP is unclear, say the VWAP read is uncertain and continue with the current screenshot.",
+    "Only grade A+ when visible context and confirmation are sufficient. If HTF context is missing, do not request another chart; mark the setup lower confidence.",
+    "Also estimate short-timeframe next-candle pressure, as if judging only the next possible trade setup from the current screenshot. This is not a trade signal; it is a quick directional pressure read.",
+    "Use pressureScore from -100 to 100: -100 mega bearish, 0 neutral/choppy, 100 mega bullish.",
+    "pressureLabel should be one of: Mega Bearish, Bearish, Slight Bearish, Neutral, Slight Bullish, Bullish, Mega Bullish.",
+    "For pressureScore, be willing to use stronger readings when price is impulsing away from VWAP or rejecting a level cleanly. Do not compress every read into Slight Bullish or Slight Bearish.",
+    "",
+    `Market: ${strategyProfile.market}`,
+    `Execution timeframes: ${strategyProfile.timeframes.execution}`,
+    `Confirmation timeframe: ${strategyProfile.timeframes.confirmation}`,
+    `HTF context: ${strategyProfile.timeframes.context.join(", ")}`,
+    "",
+    "Drawing meanings:",
+    `- White line: ${strategyProfile.drawings.whiteLine}`,
+    `- Horizontal white lines: ${strategyProfile.drawings.horizontalWhiteLines}`,
+    `- Red lines: ${strategyProfile.drawings.redLines}`,
+    `- Blue/cyan zones: ${strategyProfile.drawings.blueCyanZones}`,
+    `- VWAP deviations: ${strategyProfile.drawings.vwapDeviations}`,
+    `- Volume profile: ${strategyProfile.drawings.volumeProfile}`,
+    "",
+    "Trader's extra notes for this screenshot:",
+    chartNotes?.trim() || "No extra notes supplied.",
+    "",
+    "Core idea:",
+    strategyProfile.coreIdea.map((item) => `- ${item}`).join("\n"),
+    "",
+    "Long setup:",
+    strategyProfile.longSetup.map((item) => `- ${item}`).join("\n"),
+    "",
+    "Short setup:",
+    strategyProfile.shortSetup.map((item) => `- ${item}`).join("\n"),
+    "",
+    "A+ requirements:",
+    strategyProfile.grading["A+"].map((item) => `- ${item}`).join("\n"),
+    "",
+    "No trade conditions:",
+    strategyProfile.grading.noTrade.map((item) => `- ${item}`).join("\n"),
+    "",
+    "Previous-day profile shape playbook:",
+    Object.entries(strategyProfile.previousDayProfileShapes).map(([key, value]) => `- ${key}: ${value.meaning} ${value.expectation} ${value.strategy}`).join("\n"),
+    "",
+    "Profile levels:",
+    Object.entries(strategyProfile.profileLevels).map(([key, value]) => `- ${key.toUpperCase()}: ${value}`).join("\n"),
+    "",
+    "Open location rules:",
+    Object.entries(strategyProfile.openLocationRules).map(([key, value]) => `- ${key}: ${value}`).join("\n"),
+    "",
+    "Acceptance rules:",
+    strategyProfile.acceptanceRules.map((item) => `- ${item}`).join("\n"),
+    "",
+    "Return concise JSON only. Use this shape:",
+    "{",
+    '  "grade": "A+ | A | B | FOMO | No Trade",',
+    '  "vwapStatus": "visible | not_visible | unclear",',
+    '  "currentLocation": "at_vwap | above_vwap | below_vwap | upper_first_deviation | upper_second_deviation | lower_first_deviation | lower_second_deviation | vwap_not_visible | value_high | value_low | middle_of_range | unclear",',
+    '  "tradeCall": "Long Watch | Short Watch | Wait | No Trade",',
+    '  "entryQuality": "early | good | late | chase",',
+    '  "actionTiming": "now | wait | too_late",',
+    '  "confidenceScore": 0,',
+    '  "scalpPlan": { "direction": "long | short | wait", "trigger": "specific 1m trigger", "invalidation": "specific level/condition that kills the scalp", "target": "nearby scalp target", "confidence": "low | medium | high" },',
+    '  "bias": "short phrase",',
+    '  "pressureScore": 0,',
+    '  "pressureLabel": "Neutral",',
+    '  "situation": "what is happening now",',
+    '  "warnings": ["array of warnings"],',
+    '  "missingConfirmation": ["array of missing confirmations"],',
+    '  "nextBestAction": "one practical instruction",',
+    '  "reminder": "discipline reminder"',
+    "}"
+  ].join("\n");
+}

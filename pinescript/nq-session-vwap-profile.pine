@@ -1,0 +1,360 @@
+//@version=5
+indicator("NQ COMEX + NY Anchored VWAP / Session Profiles", overlay=true, max_boxes_count=500, max_lines_count=500, max_labels_count=100)
+plot(close, "Compiler Anchor", display=display.none)
+
+// This script uses explicit America/New_York timestamps so sessions follow NY time
+// and automatically adapt to DST, regardless of the chart or broker timezone.
+
+string TZ = "America/New_York"
+int MS_IN_DAY = 24 * 60 * 60 * 1000
+
+// -----------------------------------------------------------------------------     
+// Inputs
+// -----------------------------------------------------------------------------
+groupGeneral = "General"
+src = input.source(hlc3, "VWAP Source", group=groupGeneral)
+showPriceLabels = input.bool(true, "Show VWAP Price Labels", group=groupGeneral)
+showStatusTable = input.bool(true, "Show Session Status Table", group=groupGeneral)
+maxStoredProfiles = input.int(8, "Historical Profiles To Keep", minval=1, maxval=20, group=groupGeneral)
+profileRows = input.int(40, "Volume Profile Rows", minval=12, maxval=100, group=groupGeneral)
+valueAreaPct = input.float(70.0, "Value Area %", minval=50.0, maxval=95.0, step=1.0, group=groupGeneral)
+
+groupComexVwap = "COMEX Anchored VWAP"
+showComexVwap = input.bool(true, "Show COMEX VWAP", group=groupComexVwap)
+comexVwapWidth = input.int(3, "VWAP Line Width", minval=1, maxval=5, group=groupComexVwap)
+comexVwapColor = input.color(color.white, "VWAP", group=groupComexVwap)
+comexBand1Color = input.color(color.rgb(0, 220, 255), "Band #1 Cyan / Light Blue", group=groupComexVwap)
+comexBand2Color = input.color(color.rgb(0, 62, 180), "Band #2 Dark Blue", group=groupComexVwap)
+comexBand3Color = input.color(color.rgb(0, 150, 140), "Band #3 Teal / Greenish Cyan", group=groupComexVwap)
+
+groupNyVwap = "NY Open Anchored VWAP"
+showNyVwap = input.bool(true, "Show NY Open VWAP", group=groupNyVwap)
+nyVwapWidth = input.int(3, "VWAP Line Width", minval=1, maxval=5, group=groupNyVwap)
+nyVwapColor = input.color(color.rgb(170, 70, 255), "VWAP Purple", group=groupNyVwap)
+nyBand1Color = input.color(color.yellow, "Band #1 Yellow", group=groupNyVwap)
+nyBand2Color = input.color(color.rgb(128, 128, 0), "Band #2 Olive / Dark Yellow", group=groupNyVwap)
+nyBand3Color = input.color(color.teal, "Band #3 Teal", group=groupNyVwap)
+
+groupComexProfile = "COMEX Session Volume Profile"
+showComexProfile = input.bool(true, "Show COMEX Profile", group=groupComexProfile)
+showComexLiveLevels = input.bool(true, "Show Live COMEX VAH / VAL / POC Lines", group=groupComexProfile)
+comexProfileWidthPct = input.float(45.0, "Profile Width %", minval=5.0, maxval=100.0, step=1.0, group=groupComexProfile)
+comexProfileColor = input.color(color.rgb(35, 84, 96), "Up/Down Volume Dark Cyan / Blue Gray", group=groupComexProfile)
+comexVaColor = input.color(color.rgb(0, 210, 200), "Value Area Cyan / Light Teal", group=groupComexProfile)
+comexVahValColor = input.color(color.white, "VAH / VAL White", group=groupComexProfile)
+comexPocColor = input.color(color.red, "POC Red", group=groupComexProfile)
+
+groupNyProfile = "NY Session Volume Profile"
+showNyProfile = input.bool(true, "Show NY Profile", group=groupNyProfile)
+showNyLiveLevels = input.bool(true, "Show Live NY VAH / VAL / POC Lines", group=groupNyProfile)
+nyProfileWidthPct = input.float(30.0, "Profile Width %", minval=5.0, maxval=100.0, step=1.0, group=groupNyProfile)
+nyProfileColor = input.color(color.rgb(122, 105, 34), "Up/Down Volume Dark Gold / Olive Yellow", group=groupNyProfile)
+nyVaColor = input.color(color.yellow, "Value Area Bright Yellow", group=groupNyProfile)
+nyVahValColor = input.color(color.blue, "VAH / VAL Blue", group=groupNyProfile)
+nyPocColor = input.color(color.orange, "POC Orange", group=groupNyProfile)
+
+// -----------------------------------------------------------------------------     
+// Session helpers
+// -----------------------------------------------------------------------------
+f_comex_start() =>
+    int h = hour(time, TZ)
+    int refTime = h >= 18 ? time : time - MS_IN_DAY
+    timestamp(TZ, year(refTime, TZ), month(refTime, TZ), dayofmonth(refTime, TZ), 18, 0)
+
+f_comex_end() =>
+    int start = f_comex_start()
+    int nextDay = start + MS_IN_DAY
+    timestamp(TZ, year(nextDay, TZ), month(nextDay, TZ), dayofmonth(nextDay, TZ), 17, 0)
+
+f_ny_start() =>
+    timestamp(TZ, year(time, TZ), month(time, TZ), dayofmonth(time, TZ), 9, 30)
+
+f_ny_end() =>
+    timestamp(TZ, year(time, TZ), month(time, TZ), dayofmonth(time, TZ), 16, 0)
+
+int comexStart = f_comex_start()
+int comexEnd = f_comex_end()
+int nyStart = f_ny_start()
+int nyEnd = f_ny_end()
+
+bool inComex = timeframe.isintraday and time >= comexStart and time < comexEnd
+bool inNy = timeframe.isintraday and time >= nyStart and time < nyEnd
+bool newComex = inComex and (not inComex[1] or comexStart != comexStart[1])
+bool endComex = inComex[1] and (not inComex or comexStart != comexStart[1])
+bool newNy = inNy and (not inNy[1] or nyStart != nyStart[1])
+bool endNy = inNy[1] and (not inNy or nyStart != nyStart[1])
+
+// -----------------------------------------------------------------------------     
+// Anchored VWAP accumulators
+// -----------------------------------------------------------------------------
+var float comexSumPV = 0.0
+var float comexSumV = 0.0
+var float comexSumP2V = 0.0
+var float nySumPV = 0.0
+var float nySumV = 0.0
+var float nySumP2V = 0.0
+
+if newComex
+    comexSumPV := 0.0
+    comexSumV := 0.0
+    comexSumP2V := 0.0
+
+if inComex
+    comexSumPV += src * volume
+    comexSumV += volume
+    comexSumP2V += src * src * volume
+
+if newNy
+    nySumPV := 0.0
+    nySumV := 0.0
+    nySumP2V := 0.0
+
+if inNy
+    nySumPV += src * volume
+    nySumV += volume
+    nySumP2V += src * src * volume
+
+float comexVwap = inComex and comexSumV > 0 ? comexSumPV / comexSumV : na
+float comexVariance = inComex and comexSumV > 0 ? math.max(comexSumP2V / comexSumV - comexVwap * comexVwap, 0.0) : na
+float comexDev = not na(comexVariance) ? math.sqrt(comexVariance) : na
+
+float nyVwap = inNy and nySumV > 0 ? nySumPV / nySumV : na
+float nyVariance = inNy and nySumV > 0 ? math.max(nySumP2V / nySumV - nyVwap * nyVwap, 0.0) : na
+float nyDev = not na(nyVariance) ? math.sqrt(nyVariance) : na
+
+plot(showComexVwap ? comexVwap : na, "COMEX VWAP", color=comexVwapColor, linewidth=comexVwapWidth, style=plot.style_linebr)
+plot(showComexVwap ? comexVwap + comexDev : na, "COMEX Upper Band 1", color=comexBand1Color, linewidth=2, style=plot.style_linebr)
+plot(showComexVwap ? comexVwap - comexDev : na, "COMEX Lower Band 1", color=comexBand1Color, linewidth=2, style=plot.style_linebr)
+plot(showComexVwap ? comexVwap + comexDev * 2.0 : na, "COMEX Upper Band 2", color=comexBand2Color, linewidth=2, style=plot.style_linebr)
+plot(showComexVwap ? comexVwap - comexDev * 2.0 : na, "COMEX Lower Band 2", color=comexBand2Color, linewidth=2, style=plot.style_linebr)
+plot(showComexVwap ? comexVwap + comexDev * 3.0 : na, "COMEX Upper Band 3", color=comexBand3Color, linewidth=2, style=plot.style_linebr)
+plot(showComexVwap ? comexVwap - comexDev * 3.0 : na, "COMEX Lower Band 3", color=comexBand3Color, linewidth=2, style=plot.style_linebr)
+
+plot(showNyVwap ? nyVwap : na, "NY Open VWAP", color=nyVwapColor, linewidth=nyVwapWidth, style=plot.style_linebr)
+plot(showNyVwap ? nyVwap + nyDev : na, "NY Upper Band 1", color=nyBand1Color, linewidth=2, style=plot.style_linebr)
+plot(showNyVwap ? nyVwap - nyDev : na, "NY Lower Band 1", color=nyBand1Color, linewidth=2, style=plot.style_linebr)
+plot(showNyVwap ? nyVwap + nyDev * 2.0 : na, "NY Upper Band 2", color=nyBand2Color, linewidth=2, style=plot.style_linebr)
+plot(showNyVwap ? nyVwap - nyDev * 2.0 : na, "NY Lower Band 2", color=nyBand2Color, linewidth=2, style=plot.style_linebr)
+plot(showNyVwap ? nyVwap + nyDev * 3.0 : na, "NY Upper Band 3", color=nyBand3Color, linewidth=2, style=plot.style_linebr)
+plot(showNyVwap ? nyVwap - nyDev * 3.0 : na, "NY Lower Band 3", color=nyBand3Color, linewidth=2, style=plot.style_linebr)
+
+// Price labels are one moving label per anchored VWAP to keep label count low.
+var label comexVwapLabel = na
+var label nyVwapLabel = na
+
+if barstate.islast and showPriceLabels
+    if showComexVwap and not na(comexVwap)
+        if na(comexVwapLabel)
+            comexVwapLabel := label.new(bar_index, comexVwap, "", style=label.style_label_left, textcolor=color.black, color=comexVwapColor)
+        label.set_xy(comexVwapLabel, bar_index, comexVwap)
+        label.set_text(comexVwapLabel, "COMEX VWAP " + str.tostring(comexVwap, format.mintick))
+    if showNyVwap and not na(nyVwap)
+        if na(nyVwapLabel)
+            nyVwapLabel := label.new(bar_index, nyVwap, "", style=label.style_label_left, textcolor=color.white, color=nyVwapColor)
+        label.set_xy(nyVwapLabel, bar_index, nyVwap)
+        label.set_text(nyVwapLabel, "NY VWAP " + str.tostring(nyVwap, format.mintick))
+
+var table statusTable = table.new(position.top_right, 2, 4, bgcolor=color.new(color.black, 15), border_color=color.new(color.white, 70), border_width=1)
+
+if barstate.islast and showStatusTable
+    table.cell(statusTable, 0, 0, "COMEX", text_color=color.white)
+    table.cell(statusTable, 1, 0, inComex ? "ACTIVE" : "OFF", text_color=inComex ? color.lime : color.gray)
+    table.cell(statusTable, 0, 1, "COMEX VWAP", text_color=color.white)
+    table.cell(statusTable, 1, 1, na(comexVwap) ? "na" : str.tostring(comexVwap, format.mintick), text_color=comexVwapColor)
+    table.cell(statusTable, 0, 2, "NY", text_color=color.white)
+    table.cell(statusTable, 1, 2, inNy ? "ACTIVE" : "OFF", text_color=inNy ? color.lime : color.gray)
+    table.cell(statusTable, 0, 3, "NY VWAP", text_color=color.white)
+    table.cell(statusTable, 1, 3, na(nyVwap) ? "na" : str.tostring(nyVwap, format.mintick), text_color=nyVwapColor)
+
+// -----------------------------------------------------------------------------     
+// Custom fixed-session volume profile
+// Pine does not expose TradingView's exact Fixed Range Volume Profile internals to
+// scripts, so this uses a performant close/hlc3-bin approximation and preserves
+// completed historical session profiles plus VAH / VAL / POC levels.
+// -----------------------------------------------------------------------------
+var array<float> comexPrices = array.new_float()
+var array<float> comexVolumes = array.new_float()
+var array<bool> comexUpBars = array.new_bool()
+var array<float> nyPrices = array.new_float()
+var array<float> nyVolumes = array.new_float()
+var array<bool> nyUpBars = array.new_bool()
+
+var int comexStartIndex = na
+var int nyStartIndex = na
+
+var array<box> storedBoxes = array.new_box()
+var array<line> storedLines = array.new_line()
+var line liveComexVahLine = na
+var line liveComexValLine = na
+var line liveComexPocLine = na
+var line liveNyVahLine = na
+var line liveNyValLine = na
+var line liveNyPocLine = na
+
+f_trim_drawings() =>
+    int maxBoxes = maxStoredProfiles * profileRows * 2
+    int maxLines = maxStoredProfiles * 6
+    while array.size(storedBoxes) > maxBoxes
+        box.delete(array.shift(storedBoxes))
+    while array.size(storedLines) > maxLines
+        line.delete(array.shift(storedLines))
+
+f_add_level(int x1, int x2, float y, color lineColor, int lineWidth) =>
+    line levelLine = line.new(x1, y, x2, y, xloc=xloc.bar_index, extend=extend.right, color=lineColor, width=lineWidth)
+    array.push(storedLines, levelLine)
+
+f_draw_profile(array<float> prices, array<float> volumes, array<bool> upBars, int x1, int x2, float widthPct, color profileColor, color vaColor, color vahValColor, color pocColor) =>
+    int sampleCount = array.size(prices)
+    if sampleCount > 0 and x2 > x1
+        float minPrice = array.min(prices)
+        float maxPrice = array.max(prices)
+        float priceRange = math.max(maxPrice - minPrice, syminfo.mintick)
+        float rowStep = priceRange / profileRows
+
+        array<float> bins = array.new_float(profileRows, 0.0)
+        array<float> upBins = array.new_float(profileRows, 0.0)
+
+        for i = 0 to sampleCount - 1
+            float p = array.get(prices, i)
+            float v = array.get(volumes, i)
+            int row = math.min(profileRows - 1, math.max(0, int(math.floor((p - minPrice) / rowStep))))
+            array.set(bins, row, array.get(bins, row) + v)
+            if array.get(upBars, i)
+                array.set(upBins, row, array.get(upBins, row) + v)
+
+        float totalVolume = array.sum(bins)
+        float maxBinVolume = array.max(bins)
+        int pocRow = array.indexof(bins, maxBinVolume)
+
+        int vahRow = pocRow
+        int valRow = pocRow
+        float vaVolume = array.get(bins, pocRow)
+        float targetVaVolume = totalVolume * valueAreaPct / 100.0
+
+        while vaVolume < targetVaVolume and (valRow > 0 or vahRow < profileRows - 1)
+            float nextLow = valRow > 0 ? array.get(bins, valRow - 1) : -1.0
+            float nextHigh = vahRow < profileRows - 1 ? array.get(bins, vahRow + 1) : -1.0
+            if nextHigh >= nextLow
+                vahRow += 1
+                vaVolume += math.max(nextHigh, 0.0)
+            else
+                valRow -= 1
+                vaVolume += math.max(nextLow, 0.0)
+
+        int sessionBars = math.max(x2 - x1, 1)
+        int maxWidthBars = math.max(1, int(math.round(sessionBars * widthPct / 100.0)))
+
+        for row = 0 to profileRows - 1
+            float rowVolume = array.get(bins, row)
+            if rowVolume > 0 and maxBinVolume > 0
+                int rowWidth = math.max(1, int(math.round(maxWidthBars * rowVolume / maxBinVolume)))
+                float y1 = minPrice + row * rowStep
+                float y2 = y1 + rowStep
+                bool inValueArea = row >= valRow and row <= vahRow
+                color rowColor = inValueArea ? color.new(vaColor, 42) : color.new(profileColor, 58)
+                box profileBox = box.new(x1, y2, x1 + rowWidth, y1, xloc=xloc.bar_index, border_color=color.new(rowColor, 100), bgcolor=rowColor)
+                array.push(storedBoxes, profileBox)
+
+        float vah = minPrice + (vahRow + 1) * rowStep
+        float val = minPrice + valRow * rowStep
+        float poc = minPrice + (pocRow + 0.5) * rowStep
+
+        box vaZone = box.new(x2, vah, x2 + 1, val, xloc=xloc.bar_index, extend=extend.right, border_color=color.new(vaColor, 82), bgcolor=color.new(vaColor, 91))
+        array.push(storedBoxes, vaZone)
+
+        f_add_level(x2, x2 + 1, vah, vahValColor, 1)
+        f_add_level(x2, x2 + 1, val, vahValColor, 1)
+        f_add_level(x2, x2 + 1, poc, pocColor, 2)
+        f_trim_drawings()
+
+f_profile_levels(array<float> prices, array<float> volumes) =>
+    int sampleCount = array.size(prices)
+    float vah = na
+    float val = na
+    float poc = na
+    if sampleCount > 0
+        float minPrice = array.min(prices)
+        float maxPrice = array.max(prices)
+        float priceRange = math.max(maxPrice - minPrice, syminfo.mintick)
+        float rowStep = priceRange / profileRows
+        array<float> bins = array.new_float(profileRows, 0.0)
+
+        for i = 0 to sampleCount - 1
+            float p = array.get(prices, i)
+            float v = array.get(volumes, i)
+            int row = math.min(profileRows - 1, math.max(0, int(math.floor((p - minPrice) / rowStep))))
+            array.set(bins, row, array.get(bins, row) + v)
+
+        float totalVolume = array.sum(bins)
+        float maxBinVolume = array.max(bins)
+        int pocRow = array.indexof(bins, maxBinVolume)
+        int vahRow = pocRow
+        int valRow = pocRow
+        float vaVolume = array.get(bins, pocRow)
+        float targetVaVolume = totalVolume * valueAreaPct / 100.0
+
+        while vaVolume < targetVaVolume and (valRow > 0 or vahRow < profileRows - 1)
+            float nextLow = valRow > 0 ? array.get(bins, valRow - 1) : -1.0
+            float nextHigh = vahRow < profileRows - 1 ? array.get(bins, vahRow + 1) : -1.0
+            if nextHigh >= nextLow
+                vahRow += 1
+                vaVolume += math.max(nextHigh, 0.0)
+            else
+                valRow -= 1
+                vaVolume += math.max(nextLow, 0.0)
+
+        vah := minPrice + (vahRow + 1) * rowStep
+        val := minPrice + valRow * rowStep
+        poc := minPrice + (pocRow + 0.5) * rowStep
+    [vah, val, poc]
+
+f_update_live_line(line liveLine, int x1, float y, color lineColor, int lineWidth) =>
+    line result = liveLine
+    if not na(y)
+        if na(result)
+            result := line.new(x1, y, bar_index, y, xloc=xloc.bar_index, extend=extend.none, color=lineColor, width=lineWidth, style=line.style_dashed)
+        line.set_xy1(result, x1, y)
+        line.set_xy2(result, bar_index, y)
+        line.set_color(result, lineColor)
+        line.set_width(result, lineWidth)
+    result
+
+if endComex and showComexProfile and not na(comexStartIndex)
+    f_draw_profile(comexPrices, comexVolumes, comexUpBars, comexStartIndex, bar_index[1], comexProfileWidthPct, comexProfileColor, comexVaColor, comexVahValColor, comexPocColor)
+
+if newComex
+    array.clear(comexPrices)
+    array.clear(comexVolumes)
+    array.clear(comexUpBars)
+    comexStartIndex := bar_index
+
+if inComex
+    array.push(comexPrices, src)
+    array.push(comexVolumes, volume)
+    array.push(comexUpBars, close >= open)
+
+[liveComexVah, liveComexVal, liveComexPoc] = f_profile_levels(comexPrices, comexVolumes)
+if inComex and showComexLiveLevels and not na(comexStartIndex)
+    liveComexVahLine := f_update_live_line(liveComexVahLine, comexStartIndex, liveComexVah, comexVahValColor, 1)
+    liveComexValLine := f_update_live_line(liveComexValLine, comexStartIndex, liveComexVal, comexVahValColor, 1)
+    liveComexPocLine := f_update_live_line(liveComexPocLine, comexStartIndex, liveComexPoc, comexPocColor, 2)
+
+if endNy and showNyProfile and not na(nyStartIndex)
+    f_draw_profile(nyPrices, nyVolumes, nyUpBars, nyStartIndex, bar_index[1], nyProfileWidthPct, nyProfileColor, nyVaColor, nyVahValColor, nyPocColor)
+
+if newNy
+    array.clear(nyPrices)
+    array.clear(nyVolumes)
+    array.clear(nyUpBars)
+    nyStartIndex := bar_index
+
+if inNy
+    array.push(nyPrices, src)
+    array.push(nyVolumes, volume)
+    array.push(nyUpBars, close >= open)
+
+[liveNyVah, liveNyVal, liveNyPoc] = f_profile_levels(nyPrices, nyVolumes)
+if inNy and showNyLiveLevels and not na(nyStartIndex)
+    liveNyVahLine := f_update_live_line(liveNyVahLine, nyStartIndex, liveNyVah, nyVahValColor, 1)
+    liveNyValLine := f_update_live_line(liveNyValLine, nyStartIndex, liveNyVal, nyVahValColor, 1)
+    liveNyPocLine := f_update_live_line(liveNyPocLine, nyStartIndex, liveNyPoc, nyPocColor, 2)

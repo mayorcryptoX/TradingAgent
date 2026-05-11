@@ -1,0 +1,612 @@
+#tradingview-copilot-panel {
+  position: fixed;
+  right: 18px;
+  top: 84px;
+  z-index: 2147483647;
+  width: 340px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 8px;
+  background: rgba(16, 18, 22, 0.24);
+  color: #f3f5f7;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.24);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  line-height: 1.35;
+  padding: 12px;
+  backdrop-filter: blur(8px) saturate(1.12);
+  -webkit-backdrop-filter: blur(8px) saturate(1.12);
+}
+
+#tradingview-copilot-panel[hidden] {
+  display: none;
+}
+
+html[data-tvc-capturing="true"] #tradingview-copilot-panel,
+html[data-tvc-capturing="true"] #tradingview-copilot-bubble {
+  display: none !important;
+}
+
+#tradingview-copilot-bubble {
+  position: fixed;
+  right: 18px;
+  top: 92px;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 58px;
+  height: 42px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(16, 18, 22, 0.24);
+  color: #f3f5f7;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+  cursor: pointer;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 800;
+}
+
+#tradingview-copilot-bubble[hidden] {
+  display: none;
+}
+
+#tradingview-copilot-bubble span {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #f3c74f;
+  box-shadow: 0 0 0 5px rgba(243, 199, 79, 0.14);
+}
+
+#tradingview-copilot-panel * {
+  box-sizing: border-box;
+}
+
+.tvc-header,
+.tvc-grade-row {
+  display: flex;
+  align-items: center;
+}
+
+.tvc-header {
+  gap: 9px;
+  margin-bottom: 12px;
+  cursor: grab;
+  user-select: none;
+}
+
+#tradingview-copilot-panel[data-dragging="true"] .tvc-header {
+  cursor: grabbing;
+}
+
+.tvc-heading {
+  min-width: 0;
+}
+
+.tvc-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #8f98a3;
+  flex: 0 0 auto;
+}
+
+#tradingview-copilot-panel[data-status="green"] .tvc-dot {
+  background: #2fd17c;
+  box-shadow: 0 0 0 5px rgba(47, 209, 124, 0.14);
+}
+
+#tradingview-copilot-panel[data-status="watch"] .tvc-dot {
+  background: #f3c74f;
+  box-shadow: 0 0 0 5px rgba(243, 199, 79, 0.14);
+}
+
+#tradingview-copilot-panel[data-status="caution"],
+#tradingview-copilot-panel[data-status="blocked"],
+#tradingview-copilot-panel[data-status="stale"],
+#tradingview-copilot-panel[data-status="offline"] {
+  border-color: rgba(255, 113, 113, 0.28);
+}
+
+#tradingview-copilot-panel[data-status="caution"] .tvc-dot,
+#tradingview-copilot-panel[data-status="blocked"] .tvc-dot,
+#tradingview-copilot-panel[data-status="stale"] .tvc-dot,
+#tradingview-copilot-panel[data-status="offline"] .tvc-dot {
+  background: #ff7171;
+  box-shadow: 0 0 0 5px rgba(255, 113, 113, 0.14);
+}
+
+.tvc-title {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.tvc-subtitle {
+  color: #aeb6c2;
+  font-size: 11px;
+  margin-top: 1px;
+}
+
+.tvc-icon-button {
+  margin-left: auto;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f3f5f7;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.tvc-icon-button:hover {
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.tvc-icon-button:disabled,
+.tvc-analyze-button:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+.tvc-grade-row {
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.tvc-grade {
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.tvc-score {
+  min-width: 52px;
+  padding: 5px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #dce3ea;
+  text-align: center;
+  font-weight: 700;
+}
+
+.tvc-pressure {
+  margin-bottom: 10px;
+}
+
+.tvc-pressure-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #aeb6c2;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  margin-bottom: 6px;
+}
+
+.tvc-pressure-top strong {
+  color: #e5e9ee;
+  text-transform: none;
+}
+
+#tradingview-copilot-panel[data-pressure="bullish"] .tvc-pressure-top strong {
+  color: #2fd17c;
+}
+
+#tradingview-copilot-panel[data-pressure="bearish"] .tvc-pressure-top strong {
+  color: #ff7171;
+}
+
+.tvc-pressure-track {
+  position: relative;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c73842 0%, #3b3f46 50%, #24b86c 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.tvc-pressure-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.tvc-pressure-mid {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.tvc-pressure-pin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #111318;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.45);
+}
+
+.tvc-guidance {
+  min-height: 42px;
+  padding: 10px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.11);
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+.tvc-analysis-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tvc-decision-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.8fr;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.tvc-decision-badge {
+  min-height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #e5e9ee;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+#tradingview-copilot-panel[data-action-timing="now"] [data-role="action-timing"],
+#tradingview-copilot-panel[data-entry-quality="good"] [data-role="entry-quality"] {
+  background: rgba(47, 209, 124, 0.16);
+  border-color: rgba(47, 209, 124, 0.4);
+  color: #58e998;
+}
+
+#tradingview-copilot-panel[data-action-timing="too_late"] [data-role="action-timing"],
+#tradingview-copilot-panel[data-entry-quality="chase"] [data-role="entry-quality"] {
+  background: rgba(255, 113, 113, 0.16);
+  border-color: rgba(255, 113, 113, 0.4);
+  color: #ff9696;
+}
+
+#tradingview-copilot-panel[data-entry-quality="early"] [data-role="entry-quality"],
+#tradingview-copilot-panel[data-entry-quality="late"] [data-role="entry-quality"] {
+  background: rgba(243, 199, 79, 0.14);
+  border-color: rgba(243, 199, 79, 0.34);
+  color: #f3c74f;
+}
+
+.tvc-section {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 9px;
+  margin-bottom: 10px;
+}
+
+.tvc-section[hidden] {
+  display: none;
+}
+
+.tvc-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #aeb6c2;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  margin-bottom: 6px;
+}
+
+.tvc-text-button {
+  border: 0;
+  background: transparent;
+  color: #f3c74f;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  padding: 0;
+}
+
+.tvc-small-text {
+  color: #e5e9ee;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.tvc-warning-item {
+  padding: 3px 0;
+}
+
+.tvc-warning-item + .tvc-warning-item {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tvc-scalp-plan {
+  display: grid;
+  gap: 5px;
+}
+
+.tvc-scalp-row {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 7px;
+  align-items: start;
+  color: #e5e9ee;
+  font-size: 12px;
+}
+
+.tvc-scalp-row span {
+  color: #aeb6c2;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.tvc-scalp-row strong {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.tvc-thinking {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #dce3ea;
+  font-size: 12px;
+  margin: -2px 0 9px;
+}
+
+.tvc-thinking[hidden] {
+  display: none;
+}
+
+.tvc-thinking span {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #f3c74f;
+  animation: tvc-pulse 0.9s infinite ease-in-out;
+}
+
+.tvc-thinking span:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.tvc-thinking span:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+@keyframes tvc-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+.tvc-notes-label {
+  display: block;
+  color: #aeb6c2;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  margin: 0 0 5px;
+}
+
+.tvc-notes {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  min-height: 58px;
+  max-height: 140px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.045);
+  color: #f3f5f7;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 8px;
+  outline: none;
+  margin-bottom: 8px;
+}
+
+.tvc-select {
+  display: block;
+  width: 100%;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.045);
+  color: #f3f5f7;
+  font-family: inherit;
+  font-size: 12px;
+  padding: 0 8px;
+  outline: none;
+  margin-bottom: 8px;
+}
+
+.tvc-select:focus {
+  border-color: rgba(243, 199, 79, 0.58);
+}
+
+.tvc-notes:focus {
+  border-color: rgba(243, 199, 79, 0.58);
+}
+
+.tvc-notes::placeholder {
+  color: #77818d;
+}
+
+.tvc-analyze-button {
+  width: 100%;
+  min-height: 34px;
+  border: 0;
+  border-radius: 7px;
+  background: #f3c74f;
+  color: #111318;
+  cursor: pointer;
+  font-weight: 800;
+  font-family: inherit;
+  margin-bottom: 10px;
+}
+
+.tvc-analyze-button:hover {
+  background: #ffd96f;
+}
+
+.tvc-chat {
+  display: grid;
+  gap: 7px;
+}
+
+.tvc-chat-log {
+  display: grid;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.tvc-chat-log:empty {
+  display: none;
+}
+
+.tvc-chat-item {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.065);
+  padding: 7px;
+}
+
+.tvc-chat-q {
+  color: #f3c74f;
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.tvc-chat-a {
+  color: #e5e9ee;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.tvc-chat-input {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  min-height: 48px;
+  max-height: 110px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f3f5f7;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 8px;
+  outline: none;
+}
+
+.tvc-chat-input:focus {
+  border-color: rgba(243, 199, 79, 0.58);
+}
+
+.tvc-chat-button {
+  width: 100%;
+  min-height: 30px;
+  border: 1px solid rgba(243, 199, 79, 0.36);
+  border-radius: 7px;
+  background: rgba(243, 199, 79, 0.12);
+  color: #f3c74f;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 800;
+}
+
+.tvc-chat-button:hover {
+  background: rgba(243, 199, 79, 0.18);
+}
+
+.tvc-rules {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 9px;
+}
+
+
+.tvc-rule-title {
+  color: #aeb6c2;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  margin-bottom: 4px;
+}
+
+.tvc-rule-list {
+  color: #e5e9ee;
+  overflow-wrap: anywhere;
+}
+
+.tvc-footer {
+  color: #8993a0;
+  font-size: 11px;
+  margin-top: 10px;
+}
+
+#tradingview-copilot-panel[data-compact="true"] {
+  width: 286px;
+}
+
+#tradingview-copilot-panel[data-compact="true"] .tvc-section,
+#tradingview-copilot-panel[data-compact="true"] .tvc-chat {
+  display: none;
+}
+
+#tradingview-copilot-panel[data-compact="true"] .tvc-grade {
+  font-size: 22px;
+}
+
+#tradingview-copilot-panel[data-compact="true"] .tvc-guidance {
+  min-height: 0;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 760px) {
+  #tradingview-copilot-panel {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 12px;
+    width: auto;
+  }
+}

@@ -1,0 +1,51 @@
+//@version=5
+indicator("NQ Copilot Alerts", overlay=true)
+
+// This is a starter alert bridge. Tune the inputs/rules to match your exact strategy.
+vwapSource = input.source(hlc3, "VWAP Source")
+emaFastLength = input.int(21, "Fast EMA", minval=1)
+emaSlowLength = input.int(50, "Slow EMA", minval=1)
+pullbackTicks = input.int(40, "VWAP Pullback Distance (ticks)", minval=1)
+riskTicks = input.int(60, "Max Risk Distance (ticks)", minval=1)
+useRegularSession = input.bool(true, "Require RTH Session")
+rthSession = input.session("0930-1600", "RTH Session")
+
+vwapValue = ta.vwap(vwapSource)
+emaFast = ta.ema(close, emaFastLength)
+emaSlow = ta.ema(close, emaSlowLength)
+tickSize = syminfo.mintick
+
+sessionValid = useRegularSession ? not na(time(timeframe.period, rthSession)) : true
+trendAligned = emaFast > emaSlow and close > vwapValue
+nearVwapPullback = math.abs(close - vwapValue) <= pullbackTicks * tickSize
+setupPresent = trendAligned and nearVwapPullback
+entryTrigger = setupPresent and close > high[1]
+riskValid = math.abs(close - vwapValue) <= riskTicks * tickSize
+invalidated = close < vwapValue and emaFast < emaSlow
+levelInterest = nearVwapPullback and not entryTrigger
+
+plot(vwapValue, "VWAP", color=color.new(color.yellow, 0), linewidth=2)
+plot(emaFast, "Fast EMA", color=color.new(color.teal, 0))
+plot(emaSlow, "Slow EMA", color=color.new(color.red, 0))
+
+plotshape(entryTrigger, title="Copilot Entry Trigger", style=shape.triangleup, location=location.belowbar, color=color.new(color.lime, 0), size=size.small, text="A?")
+plotshape(levelInterest, title="Copilot Level Interest", style=shape.circle, location=location.belowbar, color=color.new(color.yellow, 0), size=size.tiny, text="LOI")
+
+payload = str.format('{{"symbol":"{0}","timeframe":"{1}","price":{2},"conditions":{{"session_valid":{3},"trend_aligned":{4},"near_vwap_pullback":{5},"setup_present":{6},"entry_trigger":{7},"risk_valid":{8},"invalidated":{9},"level_interest":{10}}}}}',
+     syminfo.tickerid,
+     timeframe.period,
+     close,
+     sessionValid,
+     trendAligned,
+     nearVwapPullback,
+     setupPresent,
+     entryTrigger,
+     riskValid,
+     invalidated,
+     levelInterest)
+
+alertcondition(levelInterest, "NQ Copilot Level Interest", "Level of interest reached. Use the webhook message from the script alert.")
+alertcondition(entryTrigger, "NQ Copilot Entry Trigger", "Entry trigger detected. Use the webhook message from the script alert.")
+
+if barstate.isconfirmed and (levelInterest or entryTrigger or invalidated)
+    alert(payload, alert.freq_once_per_bar_close)
